@@ -224,15 +224,29 @@
 
     /* -- Pre-select a course ------------------------------------- */
 
-    function selectCourse(value) {
-      var field = form.querySelector("#course");
-      if (!field || !value) return;
-      Array.prototype.forEach.call(field.options, function (opt) {
-        if (opt.value.toLowerCase() === value.toLowerCase()) field.value = opt.value;
-      });
-    }
 
-    // …from the URL, e.g. courses.html?course=Tabla
+function selectCourse(value) {
+  var field = form.querySelector("#course");
+  if (!field || !value) return;
+
+  var courseAliases = {
+    "hindustani vocal": "Hindustani Classical Vocal",
+    "indian light music":
+      "Indian Light Music (Bhavageete, Ghazals and Devotional Songs)"
+  };
+
+  var requested = String(value).trim();
+  var courseName = courseAliases[requested.toLowerCase()] || requested;
+
+  Array.prototype.forEach.call(field.options, function (opt) {
+    if (opt.value.trim().toLowerCase() === courseName.toLowerCase()) {
+      field.value = opt.value;
+    }
+  });
+}
+
+
+    // …from the URL, e.g. courses.html?course=Harmonium
     selectCourse(new URLSearchParams(window.location.search).get("course"));
 
     // …or from an "Enquire for <course>" button
