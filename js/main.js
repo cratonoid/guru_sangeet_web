@@ -391,6 +391,106 @@
   }
 
   /* ---------------------------------------------------------------
+     Faculty application form → Google Sheet
+     --------------------------------------------------------------- */
+  var facultyForm = document.getElementById("faculty-form");
+
+  if (facultyForm) {
+    var facultySubmitBtn = document.getElementById("faculty-submit");
+    var facultySuccessBox = document.getElementById("faculty-success");
+    var facultyErrorBox = document.getElementById("faculty-error");
+    var facultyErrorDetail = document.getElementById("faculty-error-detail");
+
+    // Record which page the faculty application came from
+    var facultySource = facultyForm.querySelector("input[name='source']");
+    if (facultySource) {
+      facultySource.value = document.title.split("|")[0].trim() + " page";
+    }
+
+    function setFacultyBusy(busy) {
+      if (!facultySubmitBtn) return;
+      facultySubmitBtn.setAttribute("aria-busy", String(busy));
+      facultySubmitBtn.textContent = busy
+        ? "Submitting Application…"
+        : "Submit Application";
+    }
+
+    function showFacultyResult(box, message) {
+      [facultySuccessBox, facultyErrorBox].forEach(function (el) {
+        if (el) el.hidden = true;
+      });
+
+      if (!box) return;
+
+      if (message && facultyErrorDetail && box === facultyErrorBox) {
+        facultyErrorDetail.textContent = message;
+      }
+
+      box.hidden = false;
+      box.setAttribute("tabindex", "-1");
+      box.focus();
+      box.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    facultyForm.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      if (!facultyForm.reportValidity()) return;
+
+      // Honeypot spam protection
+      var facultyHoneypot = facultyForm.querySelector(
+        "input[name='website']"
+      );
+
+      if (facultyHoneypot && facultyHoneypot.value) {
+        showFacultyResult(facultySuccessBox);
+        facultyForm.reset();
+        return;
+      }
+
+      if (LEAD_ENDPOINT.indexOf("http") !== 0) {
+        showFacultyResult(
+          facultyErrorBox,
+          "The faculty application form is not connected yet."
+        );
+        return;
+      }
+
+      setFacultyBusy(true);
+
+      fetch(LEAD_ENDPOINT, {
+        method: "POST",
+        body: new FormData(facultyForm)
+      })
+        .then(function (response) {
+          return response.json();
+        })
+        .then(function (data) {
+          if (!data || data.result !== "success") {
+            throw new Error(
+              (data && data.message) ||
+              "The faculty application could not be saved."
+            );
+          }
+
+          showFacultyResult(facultySuccessBox);
+          facultyForm.reset();
+        })
+        .catch(function (err) {
+          console.error("Faculty application submission failed:", err);
+
+          showFacultyResult(
+            facultyErrorBox,
+            "Please check your internet connection and try again."
+          );
+        })
+        .then(function () {
+          setFacultyBusy(false);
+        });
+    });
+  }
+
+  /* ---------------------------------------------------------------
      Footer year
      --------------------------------------------------------------- */
   document.querySelectorAll("[data-year]").forEach(function (el) {
