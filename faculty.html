@@ -1,13 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="en-IN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
   <title>Join Our Online Faculty | Shree Guru Sangeet Vidyalaya</title>
 
-  <meta name="description" content="Join the online teaching faculty of Shree Guru Sangeet Vidyalaya. We invite qualified music educators to apply for online teaching opportunities in Hindustani Classical Vocal, Light Music and Harmonium.">
+  <meta name="description" content="Join the online teaching faculty of Shree Guru Sangeet Vidyalaya. We invite qualified music educators to apply for online teaching opportunities in Hindustani Classical Vocal, Light Music, Bharatanatyam, Harmonium and Tabla.">
 
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://shreegurusangeet.in/faculty.html">
@@ -209,7 +208,10 @@
           Complete the application form below. Our institution
           will review your details and contact you regarding
           the next steps.
-<br>note: <b><strong>Must have apploded demo class on Google drive, One drive or Youtube and copy the URL before filling the form</strong></b>
+        </p>
+        <p class="hint">
+          Please upload your demonstration class to Google Drive,
+          OneDrive or YouTube and copy its URL before completing this form.
         </p>
       </div>
 
@@ -223,6 +225,16 @@
                    name="name" required autocomplete="name">
           </div>
 
+<div class="field field--full">
+  <label for="faculty-dob">Date of Birth</label>
+  <input
+    type="date"
+    id="faculty-dob"
+    name="dateOfBirth"
+    required
+    autocomplete="bday">
+
+</div>
           <div class="field">
             <label for="faculty-mobile">Mobile Number</label>
             <input type="tel" id="faculty-mobile"
@@ -241,6 +253,24 @@
             <input type="text" id="faculty-country"
                    name="country" required
                    autocomplete="country-name">
+          </div>
+
+          <div class="field">
+            <label for="faculty-state">State</label>
+            <input type="text" id="faculty-state"
+                   name="state" required autocomplete="address-level1">
+          </div>
+
+          <div class="field">
+            <label for="faculty-district">District</label>
+            <input type="text" id="faculty-district"
+                   name="district" required autocomplete="address-level2">
+          </div>
+
+          <div class="field field--full">
+            <label for="faculty-city">City</label>
+            <input type="text" id="faculty-city"
+                   name="city" required autocomplete="address-level3">
           </div>
 
           <div class="field field--full">
@@ -267,6 +297,22 @@
                       name="qualifications"
                       rows="4" required
                       placeholder="Mention your degrees, music qualifications, certifications and training."></textarea>
+          </div>
+
+          <div class="field field--full">
+            <label for="faculty-certificates">
+              Upload Musical Degrees, Diplomas or Certification Documents
+            </label>
+            <input type="file" id="faculty-certificates"
+                   name="qualificationDocuments"
+                   accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png"
+                   multiple required
+                   aria-describedby="faculty-certificates-help">
+            <p class="hint" id="faculty-certificates-help">
+              Upload 1 to 3 supporting documents. Accepted formats:
+              PDF, JPG and PNG. Maximum size: 2 MB per file.
+              Your documents will be stored in a private institute Google Drive folder.
+            </p>
           </div>
 
           <div class="field">
@@ -308,15 +354,6 @@
                       name="availability"
                       rows="3" required
                       placeholder="Mention your available days and timings, including time zone if outside India."></textarea>
-          </div>
-
-          <div class="field field--full">
-            <label for="faculty-remuneration">
-              Expected Remuneration
-            </label>
-            <input type="text" id="faculty-remuneration"
-                   name="remuneration"
-                   placeholder="Mention your expected payment and currency">
           </div>
 
           <div class="field field--full">

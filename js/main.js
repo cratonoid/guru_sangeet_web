@@ -432,6 +432,86 @@
       box.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
+    // Qualification documents are converted to Base64 text and sent
+    // as a normal FormData field. This keeps the existing simple POST
+    // request pattern and avoids a browser CORS preflight.
+    var facultyDocumentInput = facultyForm.querySelector(
+      "input[name='qualificationDocuments']"
+    );
+    var MAX_FACULTY_DOCUMENTS = 3;
+    var MAX_FACULTY_FILE_SIZE = 2 * 1024 * 1024;
+    var FACULTY_ALLOWED_TYPES = {
+      pdf: "application/pdf",
+      jpg: "image/jpeg",
+      jpeg: "image/jpeg",
+      png: "image/png"
+    };
+
+    function facultyFileType(file) {
+      var extension = String(file.name || "").split(".").pop().toLowerCase();
+      var expectedType = FACULTY_ALLOWED_TYPES[extension];
+      if (!expectedType) return null;
+      if (file.type && file.type !== expectedType) return null;
+      return expectedType;
+    }
+
+    function readFacultyFile(file) {
+      return new Promise(function (resolve, reject) {
+        var reader = new FileReader();
+        reader.onload = function () {
+          var result = String(reader.result || "");
+          var comma = result.indexOf(",");
+          if (comma < 0) {
+            reject(new Error("Could not read " + file.name + "."));
+            return;
+          }
+          resolve({
+            name: file.name,
+            mimeType: facultyFileType(file),
+            size: file.size,
+            base64: result.slice(comma + 1)
+          });
+        };
+        reader.onerror = function () {
+          reject(new Error("Could not read " + file.name + "."));
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function prepareFacultyDocuments() {
+      var files = facultyDocumentInput ? facultyDocumentInput.files : null;
+
+      if (!files || files.length === 0) {
+        return Promise.reject(
+          new Error("Please upload at least one musical qualification document.")
+        );
+      }
+
+      if (files.length > MAX_FACULTY_DOCUMENTS) {
+        return Promise.reject(
+          new Error("Please upload no more than " + MAX_FACULTY_DOCUMENTS + " documents.")
+        );
+      }
+
+      var fileArray = Array.prototype.slice.call(files);
+      for (var i = 0; i < fileArray.length; i++) {
+        var file = fileArray[i];
+        if (!facultyFileType(file)) {
+          return Promise.reject(
+            new Error("Use only PDF, JPG, JPEG or PNG files. Please check: " + file.name)
+          );
+        }
+        if (file.size > MAX_FACULTY_FILE_SIZE) {
+          return Promise.reject(
+            new Error("Each document must be 2 MB or smaller: " + file.name)
+          );
+        }
+      }
+
+      return Promise.all(fileArray.map(readFacultyFile));
+    }
+
     facultyForm.addEventListener("submit", function (e) {
       e.preventDefault();
 
@@ -458,10 +538,23 @@
 
       setFacultyBusy(true);
 
-      fetch(LEAD_ENDPOINT, {
-        method: "POST",
-        body: new FormData(facultyForm)
-      })
+      prepareFacultyDocuments()
+        .then(function (documents) {
+          var formData = new FormData(facultyForm);
+
+          // Do not send raw File objects. Apps Script receives the
+          // Base64 document metadata in this text parameter instead.
+          formData.delete("qualificationDocuments");
+          formData.append(
+            "qualificationDocumentsJson",
+            JSON.stringify(documents)
+          );
+
+          return fetch(LEAD_ENDPOINT, {
+            method: "POST",
+            body: formData
+          });
+        })
         .then(function (response) {
           return response.json();
         })
@@ -481,7 +574,9 @@
 
           showFacultyResult(
             facultyErrorBox,
-            "Please check your internet connection and try again."
+            err && err.message
+              ? err.message
+              : "Your application could not be submitted. Please try again."
           );
         })
         .then(function () {
